@@ -11,6 +11,9 @@ app.use(express.json());
 
 
 const client = new MongoClient(process.env.MONGODB_URI);
+const mongoClient = await connectToMongoDB();
+const db = mongoClient.db("backend-server");
+const collection = db.collection("create-events");
 
 
 //api making
@@ -29,10 +32,6 @@ export async function connectToMongoDB() {
     console.dir(err);
   }
 }
-const mongoClient = await connectToMongoDB();
-const db = mongoClient.db("backend-server");
-
-
 
 
 app.get("/", (req, res) => { 
