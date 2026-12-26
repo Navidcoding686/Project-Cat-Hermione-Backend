@@ -1,12 +1,21 @@
 import express from "express"; 
 import { MongoClient } from 'mongodb';
+import cors from 'cors';
 import 'dotenv/config'
 const app = express(); 
 const port = 8000; 
 
+app.use(cors());
+app.use(express.json());
 
 
 const client = new MongoClient(process.env.MONGODB_URI);
+
+//api making
+app.post("/create-events",(req,res)=>{
+  req.send({message:"Api working"})
+  console.log("api called!")
+})
 
 export async function connectToMongoDB() {
   try {
@@ -17,7 +26,8 @@ export async function connectToMongoDB() {
     console.dir(err);
   }
 }
-connectToMongoDB();
+const mongoClient = await connectToMongoDB();
+const db = mongoClient.db("backend-server");
 
 
 
