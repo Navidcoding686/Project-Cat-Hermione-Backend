@@ -9,13 +9,16 @@ app.use(cors());
 app.use(express.json());
 
 
+
 const client = new MongoClient(process.env.MONGODB_URI);
 
+
 //api making
-app.post("/create-events",(req,res)=>{
-  req.send({message:"Api working"})
-  console.log("api called!")
-})
+app.post("/create-events", (req, res) => {
+  const data = req.body;
+
+  res.json({ message: "API working" });
+});
 
 export async function connectToMongoDB() {
   try {
