@@ -60,6 +60,16 @@ app.get("/upcoming-event/:id", async (req, res) => {
   const result = await eventcollection.findOne({ _id: new ObjectId(id) });
   res.send(result);
 });
+//update
+app.patch("/managed-events/:id",async(req,res) =>{
+  const {id} = req.params
+  const updatedData = req.body
+  const result = await myCreatedEventsCollection.updateOne(
+    {_id: new ObjectId(id)},
+    {$set: updatedData}
+  )
+  res.json(result)
+})
 
 export async function connectToMongoDB() {
   try {
