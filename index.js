@@ -15,6 +15,7 @@ const client = new MongoClient(process.env.MONGODB_URI);
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("backend-server");
 const eventcollection = db.collection("create-events");
+const myCreatedEventsCollection = db.collection("my-created-events");
 
 
 //api making
@@ -25,18 +26,39 @@ app.post("/create-events", async (req, res) => {
   res.send({ result });
 });
 
+app.post("/my-created-events", async (req, res) => {
+  const data = req.body;
+
+  const result = await myCreatedEventsCollection.insertOne(data);
+
+  console.log(result);
+
+  res.send({ result });
+});
+
 //api getting
 app.get("/upcoming-events",async (req, res) => {
   const result = await eventcollection.find({}).toArray();
   res.send(result);
 });
 
+//manage event api
+app.get("/managed-events/:email", async (req, res) => {
+  const {email} = req.params;
+  const result = await myCreatedEventsCollection.find({ email: email }).toArray();
+  res.send(result);
+});
+app.get("/managed-events/:id", async(req,res)=>{
+  const {id} = req.params;
+  const result = await myCreatedEventsCollection.deleteOne({_id: new ObjectId(id)});
+
+})
+
 //details api
 app.get("/upcoming-event/:id", async (req, res) => {
-  const id = req.params;
+  const {id} = req.params;
   const result = await eventcollection.findOne({ _id: new ObjectId(id) });
   res.send(result);
-  
 });
 
 export async function connectToMongoDB() {
