@@ -48,7 +48,7 @@ app.get("/managed-events/:email", async (req, res) => {
   const result = await myCreatedEventsCollection.find({ email: email }).toArray();
   res.send(result);
 });
-app.get("/managed-events/:id", async(req,res)=>{
+app.delete("/managed-events/:id", async(req,res)=>{
   const {id} = req.params;
   const result = await myCreatedEventsCollection.deleteOne({_id: new ObjectId(id)});
 
