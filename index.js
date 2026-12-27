@@ -1,5 +1,6 @@
 import express from "express"; 
 import { MongoClient } from 'mongodb';
+import { ObjectId } from 'mongodb';
 import cors from 'cors';
 import 'dotenv/config'
 const app = express(); 
@@ -13,14 +14,29 @@ app.use(express.json());
 const client = new MongoClient(process.env.MONGODB_URI);
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("backend-server");
-const collection = db.collection("create-events");
+const eventcollection = db.collection("create-events");
 
 
 //api making
-app.post("/create-events", (req, res) => {
+app.post("/create-events", async (req, res) => {
   const data = req.body;
+  const result = await eventcollection.insertOne(data);
+  console.log(result);
+  res.send({ result });
+});
 
-  res.json({ message: "API working" });
+//api getting
+app.get("/upcoming-events",async (req, res) => {
+  const result = await eventcollection.find({}).toArray();
+  res.send(result);
+});
+
+//details api
+app.get("/upcoming-event/:id", async (req, res) => {
+  const id = req.params;
+  const result = await eventcollection.findOne({ _id: new ObjectId(id) });
+  res.send(result);
+  
 });
 
 export async function connectToMongoDB() {
