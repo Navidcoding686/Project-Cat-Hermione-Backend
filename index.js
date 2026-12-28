@@ -16,6 +16,7 @@ const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("backend-server");
 const eventcollection = db.collection("create-events");
 const myCreatedEventsCollection = db.collection("my-created-events");
+const joinedEventsCollection = db.collection("joined-events");
 
 
 //api making
@@ -41,6 +42,27 @@ app.get("/upcoming-events",async (req, res) => {
   const result = await eventcollection.find({}).toArray();
   res.send(result);
 });
+
+app.get("/featured-events", async (req, res) => {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+  const result = await eventcollection
+    .find({ eventDate: { $gte: today } })
+    .sort({ eventDate: 1 })
+    .limit(6)
+    .toArray();
+  res.send(result);
+});
+
+app.get("/event-categories", async(req, res)=>{
+  const result = await eventcollection.distinct("eventType");
+  res.send(result);
+})
+
+app.get("/events-by-type/:type", async(req, res)=>{
+  const { type } = req.params;
+  const result = await eventcollection.find({ eventType: type }).toArray();
+  res.send(result);
+})
 
 //manage event api
 app.get("/managed-events/:email", async (req, res) => {
@@ -70,6 +92,24 @@ app.patch("/managed-events/:id",async(req,res) =>{
   )
   res.json(result)
 })
+
+app.post("/joined-events", async (req, res) => {
+  const { eventId, email } = req.body;
+  const already = await joinedEventsCollection.findOne({ eventId, email });
+  if (already) {
+    return res.send({ message: "You already joined this event" });
+  }
+  await joinedEventsCollection.insertOne({ eventId, email });
+  res.send({ message: "Joined successfully" });
+});
+
+app.get("/joined-events/:email", async (req, res) => {
+  const { email } = req.params;
+  const joins = await joinedEventsCollection.find({ email }).toArray();
+  const ids = joins.map((join) => new ObjectId(join.eventId));
+  const result = await eventcollection.find({ _id: { $in: ids } }).toArray();
+  res.send(result);
+});
 
 export async function connectToMongoDB() {
   try {
